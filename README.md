@@ -1,101 +1,40 @@
 # Predictive Modeling for Course Demand and Revenue Forecasting on EduPro
 
-## 📌 Project Overview
+## Project overview
 
-This project introduces predictive intelligence into EduPro’s online learning platform.  
-The goal is to forecast:
+EduPro uses historical course and transaction records to estimate course demand and gross revenue. The Streamlit dashboard includes course performance, category revenue, out-of-fold model metrics, descriptive business insights and an interactive forecast form.
 
-- Course Enrollment Demand
-- Course-Level Revenue
-- Category-Level Revenue
+## Dataset
 
-The system helps stakeholders make data-driven decisions for:
-- Launching new courses
-- Optimizing pricing strategies
-- Instructor onboarding
+- `data/courses.csv`: course category, type, level, price, duration and rating.
+- `data/transactions.csv`: enrollment transactions and recorded transaction amounts.
+- `data/teachers.csv`: instructor information retained as supporting project data.
 
----
+The current repository sample contains 20 course records and 30 transactions. This is a demonstration-sized dataset, not enough to establish production-grade predictive performance.
 
-## 📊 Dataset Description
+## Modeling approach
 
-The project uses three datasets:
+- Enrollment is modeled with a Random Forest regressor.
+- Course category, course type and course level are one-hot encoded. Numeric inputs are passed through; feature scaling is not required for a Random Forest.
+- `min_samples_leaf=3` regularizes the model for this small sample.
+- Model metrics are generated using shuffled 5-fold cross-validation and out-of-fold predictions, rather than reporting training-set scores.
+- Revenue is estimated as expected enrollments multiplied by the proposed course price. In the supplied data, transaction amounts match the listed course prices. The dashboard states this full-price assumption explicitly.
 
-### 1️⃣ courses.csv
-Contains course-level information:
-- CourseID
-- CourseCategory
-- CourseType
-- CourseLevel
-- CoursePrice
-- CourseDuration
-- CourseRating
+The dashboard reports R², MAE and RMSE for enrollment and revenue. A low or negative R² is shown transparently; it is not hidden or described as strong performance.
 
-### 2️⃣ teachers.csv
-Contains instructor information:
-- TeacherID
-- Expertise
-- YearsOfExperience
-- TeacherRating
+## Business insights
 
-### 3️⃣ transactions.csv
-Contains enrollment transaction data:
-- TransactionID
-- CourseID
-- TransactionDate
-- Amount
+The dashboard calculates category-level revenue and enrollment leaders directly from the current source data. These are descriptive summaries, not causal conclusions. Use them to identify areas for further investigation, not as proof that price or category caused demand.
 
----
+## Run locally
 
-## 🧠 Feature Engineering
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
 
-Engineered features include:
+The dashboard trains and validates the enrollment model from the current CSV files at runtime. It does not depend on stale model pickle files or silently switch to a hand-written demo formula.
 
-- Price Bands
-- Duration Buckets
-- Rating Tiers
-- Experience Buckets
-- Enrollment Count
-- Revenue per Course
+## Improving forecast reliability
 
----
-
-## 🤖 Models Used
-
-- Linear Regression
-- Ridge Regression
-- Random Forest Regressor
-- Gradient Boosting Regressor
-
----
-
-## 📈 Evaluation Metrics
-
-- MAE (Mean Absolute Error)
-- RMSE (Root Mean Square Error)
-- R² Score
-
----
-
-## 🚀 Streamlit Dashboard Features
-
-- Course Demand Prediction
-- Revenue Forecast Visualization
-- Category-Level Comparison
-- Feature Importance Explorer
-
----
-
-## ▶️ How to Run the Project
-
-1. Clone repository
-2. Install requirements:
-
-
-3. Run Streamlit:
-
-
----
-
-## 📌 Conclusion
-
-This project transforms EduPro’s historical data into forward-looking intelligence, enabling strategic planning and revenue optimization.
+Add more course records and transaction history across different seasons, price points and learner segments. Useful future fields include page visits, leads, marketing spend, discounts, refunds, course launch date and campaign source. Re-run validation after collecting more data before using forecasts for budget or staffing decisions.
